@@ -1,0 +1,29 @@
+
+# Dependencies
+node_modules/
+vendor/
+.venv/
+venv/
+
+# Build artifacts
+dist/
+build/
+target/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+config/secrets.*
+
+# IDEs & OS Files
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs & Debug
+*.log
+logs/
