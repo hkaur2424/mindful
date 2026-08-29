@@ -7,7 +7,6 @@ export default function CognitiveReframe({ worry, onComplete }) {
   const [mostLikely, setMostLikely] = useState('');
   const [evidenceSupport, setEvidenceSupport] = useState('');
   const [evidenceChallenge, setEvidenceChallenge] = useState('');
-  const [balancedViewFair, setBalancedViewFair] = useState(null);
 
   const handleNext = () => setStep(step + 1);
 

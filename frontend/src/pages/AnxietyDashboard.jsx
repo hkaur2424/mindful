@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { useQuery, gql } from '@apollo/client';
 
 const GET_USER_PROGRESS = gql`
@@ -18,35 +18,28 @@ const GET_USER_PROGRESS = gql`
 export default function AnxietyDashboard() {
   const navigate = useNavigate();
 
-  const { data, loading, error } = useQuery(GET_USER_PROGRESS, {
+  const { data } = useQuery(GET_USER_PROGRESS, {
     variables: { userId: "60d5ecb8b392d733c8b12345" },
     fetchPolicy: 'network-only'
   });
 
-  let chartData = [];
-  if (data?.getUserProgress && data.getUserProgress.length > 0) {
-    chartData = data.getUserProgress.map((p, index) => {
-      const date = new Date(Number(p.createdAt));
-      const isDateValid = !isNaN(date.getTime());
-      
-      return {
-        name: isDateValid ? date.toLocaleDateString(undefined, { weekday: 'short' }) : `S${index + 1}`,
-        before: p.initialScore,
-        after: p.finalScore
-      }
-    });
-  } else {
-    // Mock data fallback if no real data
-    chartData = [
-      { name: 'Mon', before: 8, after: 6 },
-      { name: 'Tue', before: 7, after: 5 },
-      { name: 'Wed', before: 8, after: 4 },
-      { name: 'Thu', before: 6, after: 3 },
-      { name: 'Fri', before: 7, after: 4 },
-      { name: 'Sat', before: 5, after: 2 },
-      { name: 'Sun', before: 6, after: 3 },
-    ];
-  }
+  const chartData = (data?.getUserProgress && data.getUserProgress.length > 0) ? data.getUserProgress.map((p, index) => {
+    const date = new Date(Number(p.createdAt));
+    const isDateValid = !isNaN(date.getTime());
+    return {
+      name: isDateValid ? date.toLocaleDateString(undefined, { weekday: 'short' }) : `S${index + 1}`,
+      before: p.initialScore,
+      after: p.finalScore
+    };
+  }) : [
+    { name: 'Mon', before: 8, after: 6 },
+    { name: 'Tue', before: 7, after: 5 },
+    { name: 'Wed', before: 8, after: 4 },
+    { name: 'Thu', before: 6, after: 3 },
+    { name: 'Fri', before: 7, after: 4 },
+    { name: 'Sat', before: 5, after: 2 },
+    { name: 'Sun', before: 6, after: 3 },
+  ];
 
 
   const modules = [

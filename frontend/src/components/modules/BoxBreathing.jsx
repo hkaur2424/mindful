@@ -4,8 +4,8 @@ export default function BoxBreathing({ onComplete }) {
   const [phase, setPhase] = useState('getReady');
   const [cycle, setCycle] = useState(0);
   const [timeLeft, setTimeLeft] = useState(3);
-  const [scale, setScale] = useState(1);
   const totalCycles = 4;
+  const scale = phase === 'inhale' ? 1.5 : 1;
 
   useEffect(() => {
     let timer;
@@ -13,9 +13,11 @@ export default function BoxBreathing({ onComplete }) {
       if (timeLeft > 0) {
         timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
       } else {
-        setPhase('inhale');
-        setTimeLeft(4);
-        setCycle(1);
+        timer = setTimeout(() => {
+          setPhase('inhale');
+          setTimeLeft(4);
+          setCycle(1);
+        }, 0);
       }
     } else if (cycle <= totalCycles) {
       if (timeLeft > 0) {
@@ -23,27 +25,22 @@ export default function BoxBreathing({ onComplete }) {
       } else {
         // Transition to next phase
         switch (phase) {
-          case 'inhale':
-            setPhase('hold1');
-            setTimeLeft(4);
-            break;
-          case 'hold1':
-            setPhase('exhale');
-            setTimeLeft(4);
-            break;
-          case 'exhale':
-            setPhase('hold2');
-            setTimeLeft(4);
-            break;
-          case 'hold2':
-            if (cycle < totalCycles) {
-              setPhase('inhale');
-              setTimeLeft(4);
-              setCycle(cycle + 1);
-            } else {
-              setPhase('complete');
-            }
-            break;
+            case 'inhale':
+              timer = setTimeout(() => { setPhase('hold1'); setTimeLeft(4); }, 0);
+              break;
+            case 'hold1':
+              timer = setTimeout(() => { setPhase('exhale'); setTimeLeft(4); }, 0);
+              break;
+            case 'exhale':
+              timer = setTimeout(() => { setPhase('hold2'); setTimeLeft(4); }, 0);
+              break;
+            case 'hold2':
+              if (cycle < totalCycles) {
+                timer = setTimeout(() => { setPhase('inhale'); setTimeLeft(4); setCycle(cycle + 1); }, 0);
+              } else {
+                timer = setTimeout(() => { setPhase('complete'); }, 0);
+              }
+              break;
           default:
             break;
         }
@@ -55,23 +52,7 @@ export default function BoxBreathing({ onComplete }) {
     return () => clearTimeout(timer);
   }, [phase, timeLeft, cycle, onComplete]);
 
-  useEffect(() => {
-    // Control animation scale based on phase
-    switch (phase) {
-      case 'inhale':
-        setScale(1.5);
-        break;
-      case 'exhale':
-        setScale(1);
-        break;
-      case 'hold1':
-      case 'hold2':
-      case 'getReady':
-      case 'complete':
-        // Scale remains whatever it was
-        break;
-    }
-  }, [phase]);
+
 
   const getPhaseText = () => {
     switch (phase) {

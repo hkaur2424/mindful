@@ -14,7 +14,8 @@ const GET_USER_PROGRESS = gql`
   }
 `;
 
-export default function StressDashboard() {
+
+export default function PsychosisDashboard() {
   const navigate = useNavigate();
 
   const { data } = useQuery(GET_USER_PROGRESS, {
@@ -22,63 +23,56 @@ export default function StressDashboard() {
     fetchPolicy: 'network-only'
   });
 
-  let chartData = [];
-  if (data?.getUserProgress && data.getUserProgress.length > 0) {
-    chartData = data.getUserProgress.map((p, index) => {
-      const date = new Date(Number(p.createdAt));
-      const isDateValid = !isNaN(date.getTime());
-      
-      return {
-        name: isDateValid ? date.toLocaleDateString(undefined, { weekday: 'short' }) : `S${index + 1}`,
-        before: p.initialScore,
-        after: p.finalScore
-      }
-    });
-  } else {
-    // Mock data fallback if no real data
-    chartData = [
-      { name: 'Mon', before: 9, after: 6 },
-      { name: 'Tue', before: 8, after: 5 },
-      { name: 'Wed', before: 9, after: 5 },
-      { name: 'Thu', before: 7, after: 4 },
-      { name: 'Fri', before: 8, after: 5 },
-      { name: 'Sat', before: 6, after: 3 },
-      { name: 'Sun', before: 7, after: 4 },
-    ];
-  }
+  const chartData = (data?.getUserProgress && data.getUserProgress.length > 0) ? data.getUserProgress.map((p, index) => {
+    const date = new Date(Number(p.createdAt));
+    const isDateValid = !isNaN(date.getTime());
+    return {
+      name: isDateValid ? date.toLocaleDateString(undefined, { weekday: 'short' }) : `S${index + 1}`,
+      before: p.initialScore,
+      after: p.finalScore
+    };
+  }) : [
+    { name: 'Mon', before: 8, after: 6 },
+    { name: 'Tue', before: 7, after: 5 },
+    { name: 'Wed', before: 8, after: 4 },
+    { name: 'Thu', before: 6, after: 3 },
+    { name: 'Fri', before: 7, after: 4 },
+    { name: 'Sat', before: 5, after: 2 },
+    { name: 'Sun', before: 6, after: 3 },
+  ];
 
 
   const modules = [
     {
-      id: 'timeblocking',
-      title: 'Time Blocking',
-      description: 'Organize your schedule to reduce overwhelm and regain control.',
-      icon: '⏳',
-      route: '/modules/stress/timeblocking',
+      id: 'checkin',
+      title: 'State Check-In',
+      description: 'Identify your current emotional and physical state.',
+      icon: '📊',
+      route: '/modules/anxiety/checkin',
       status: 'Start'
     },
     {
-      id: 'pmr',
-      title: 'Muscle Relaxation',
-      description: 'Release physical tension caused by chronic stress.',
-      icon: '🧘',
-      route: '/modules/stress/pmr',
+      id: 'breathing',
+      title: 'Somatic Reset',
+      description: 'Slow your nervous system with guided box breathing.',
+      icon: '🫁',
+      route: '/modules/anxiety/breathing',
       status: 'Start'
     },
     {
-      id: 'burnout',
-      title: 'Burnout Check-In',
-      description: 'Assess your energy levels and set boundaries.',
-      icon: '🔋',
-      route: '/modules/stress/burnout',
+      id: 'grounding',
+      title: 'Grounding 5-4-3-2-1',
+      description: 'Bring your awareness back to the present moment.',
+      icon: '👁️',
+      route: '/modules/anxiety/grounding',
       status: 'Start'
     },
     {
-      id: 'decompression',
-      title: 'Decompression Zone',
-      description: 'A 5-minute guided audio to shift from work-mode to rest-mode.',
-      icon: '🎧',
-      route: '/modules/stress/decompression',
+      id: 'reframing',
+      title: 'Cognitive Reframe',
+      description: 'Examine worries and build a balanced perspective.',
+      icon: '🧠',
+      route: '/modules/anxiety/reframing',
       status: 'Start'
     }
   ];
@@ -88,9 +82,9 @@ export default function StressDashboard() {
       
       {/* Header */}
       <div className="w-full mb-10 animate-in fade-in">
-        <h1 className="font-serif text-4xl md:text-5xl font-semibold text-text-dark mb-4">Stress & Burnout Dashboard</h1>
+        <h1 className="font-serif text-4xl md:text-5xl font-semibold text-text-dark mb-4">Psychosis Dashboard</h1>
         <p className="text-xl text-text-light max-w-2xl">
-          Welcome back. Choose a module to manage your workload and release accumulated tension.
+          Welcome back. Choose a module for reality testing and grounding exercises.
         </p>
       </div>
 
@@ -131,7 +125,7 @@ export default function StressDashboard() {
         <div className="lg:col-span-1 animate-in slide-in-from-right-4 duration-700">
           <div className="bg-white/70 backdrop-blur-md p-8 rounded-3xl border border-secondary/50 shadow-sm h-full flex flex-col">
             <h2 className="text-xl font-bold text-text-dark mb-2">Your Progress</h2>
-            <p className="text-text-light text-sm mb-8">Stress levels before and after sessions.</p>
+            <p className="text-text-light text-sm mb-8">Symptom intensity before and after sessions.</p>
             
             <div className="flex-1 min-h-[250px] w-full">
               <ResponsiveContainer width="100%" height="100%">

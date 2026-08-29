@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -17,7 +16,6 @@ export default function Login() {
       const response = await fetch('http://localhost:8000/api/users/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        credentials: 'omit', // We'll send credentials to get the cookie, but the login request itself might not need it. Actually, wait.
         // To set cookies from a different port, we need credentials: 'include'
         credentials: 'include',
         body: JSON.stringify({ username: email, password })
@@ -34,7 +32,7 @@ export default function Login() {
       } else {
         setError(data.message || 'Invalid credentials');
       }
-    } catch (err) {
+    } catch {
       setError('Network error, please try again later');
     } finally {
       setLoading(false);

@@ -29,7 +29,7 @@ export default function SignUp() {
       } else {
         setError(data.message || 'Failed to create account');
       }
-    } catch (err) {
+    } catch {
       setError('Network error, please try again later');
     } finally {
       setLoading(false);

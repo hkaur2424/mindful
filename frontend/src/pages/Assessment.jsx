@@ -1,12 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 const questions = [
-  "How often do you feel overwhelmed by your daily responsibilities or find it difficult to cope with pressure?",
-  "How often do you experience excessive worry, restlessness, or physical tension when thinking about the future?",
-  "How often do you feel sad, unmotivated, or lose interest in activities you usually enjoy?",
-  "How often do you avoid social gatherings or worry excessively about being judged by others?",
-  "How often have you felt physically or emotionally exhausted because of the pressure you are experiencing?"
+  "How often do you experience persistent feelings of tension, worry, or fear that interfere with your everyday tasks?",
+  "How often do you experience recurrent, intrusive thoughts that make you feel compelled to perform repetitive behaviors?",
+  "How often do you feel a deep sense of sadness, hopelessness, or loss of interest in activities you usually enjoy?",
+  "How often do you experience extreme shifts in your mood, moving from periods of deep sadness to feeling unusually high, elated, or energetic?",
+  "How often do you experience things that others do not (like hearing voices) or feel like you are losing touch with reality?",
+  "How often do you experience an intense preoccupation with your body weight, shape, or food intake?",
+  "How often do you feel unable to control your use of substances like alcohol or drugs, even when it causes problems in your life?"
 ];
 
 const options = [
@@ -28,9 +30,9 @@ export default function Assessment() {
   const phase = location.state?.phase || 'unknown';
 
   const handleNext = async () => {
-    if (step <= 5) {
+    if (step <= 7) {
       setStep(step + 1);
-    } else if (step === 6) {
+    } else if (step === 8) {
       if (crisisAnswer === 'Yes') {
         setIsCrisis(true);
       } else {
@@ -54,16 +56,18 @@ export default function Assessment() {
     // Construct the prompt for the LLM
     const prompt = `The user is in the life phase: ${phase}. 
     Here are their psychological assessment scores (1=Never, 4=Nearly every day):
-    Q1 (Stress & Pressure): ${scores[1]}
-    Q2 (Anxiety & Worry): ${scores[2]}
-    Q3 (Low Mood & Apathy): ${scores[3]}
-    Q4 (Social Anxiety & Avoidance): ${scores[4]}
-    Q5 (Sleep & Insomnia): ${scores[5]}
+    Q1 (Anxiety): ${scores[1]}
+    Q2 (OCD): ${scores[2]}
+    Q3 (Depression): ${scores[3]}
+    Q4 (Bipolar): ${scores[4]}
+    Q5 (Psychosis): ${scores[5]}
+    Q6 (Eating Disorders): ${scores[6]}
+    Q7 (Addictions): ${scores[7]}
     
     Based on these responses, generate a personalized mental wellness learning plan. 
     Return your response ONLY in valid JSON format with the following structure exactly (no markdown formatting):
     {
-      "category": "Stress" (must be exactly one of: Stress, Anxiety, Low mood, Social situations, Sleep), 
+      "category": "Anxiety" (must be exactly one of: Anxiety, OCD, Depression, Bipolar, Psychosis, EatingDisorders), 
       "plan": [
         { "title": "Step 1 title", "description": "Step 1 description" },
         { "title": "Step 2 title", "description": "Step 2 description" },
@@ -164,13 +168,13 @@ export default function Assessment() {
       {/* Progress Bar */}
       <div className="w-full max-w-2xl mb-12">
         <div className="flex justify-between items-center mb-2">
-          <span className="text-sm font-medium text-text-light uppercase tracking-wider">Question {step} of 6</span>
-          <span className="text-sm font-medium text-text-light">{Math.round((step / 6) * 100)}%</span>
+          <span className="text-sm font-medium text-text-light uppercase tracking-wider">Question {step} of 8</span>
+          <span className="text-sm font-medium text-text-light">{Math.round((step / 8) * 100)}%</span>
         </div>
         <div className="h-2 w-full bg-secondary/50 rounded-full overflow-hidden">
           <div 
             className="h-full bg-primary transition-all duration-500 ease-in-out"
-            style={{ width: `${(step / 6) * 100}%` }}
+            style={{ width: `${(step / 8) * 100}%` }}
           ></div>
         </div>
       </div>
@@ -178,7 +182,7 @@ export default function Assessment() {
       {/* Card Container */}
       <div className="w-full max-w-2xl bg-white/70 backdrop-blur-md p-8 md:p-12 rounded-[2.5rem] shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-secondary/50 relative overflow-hidden">
         
-        {step <= 5 ? (
+        {step <= 7 ? (
           <div className="animate-in fade-in slide-in-from-right-4 duration-500 key={step}">
             <h2 className="font-serif text-2xl md:text-3xl font-semibold text-text-dark mb-8 tracking-tight leading-relaxed">
               {questions[step - 1]}
@@ -206,7 +210,7 @@ export default function Assessment() {
             </div>
           </div>
         ) : (
-          // Step 6: Crisis Question
+          // Step 8: Crisis Question
           <div className="animate-in fade-in slide-in-from-right-4 duration-500">
             <h2 className="font-serif text-2xl md:text-3xl font-semibold text-text-dark mb-8 tracking-tight leading-relaxed">
               Are you currently in immediate danger or thinking about seriously harming yourself or someone else?
@@ -248,14 +252,14 @@ export default function Assessment() {
         
         <button 
           onClick={handleNext}
-          disabled={(step <= 5 && !scores[step]) || (step === 6 && !crisisAnswer)}
+          disabled={(step <= 7 && !scores[step]) || (step === 8 && !crisisAnswer)}
           className={`px-10 py-3.5 rounded-full font-medium tracking-wide transition-all ${
-            ((step <= 5 && scores[step]) || (step === 6 && crisisAnswer))
+            ((step <= 7 && scores[step]) || (step === 8 && crisisAnswer))
               ? 'bg-primary text-white cursor-pointer hover:bg-primary-hover shadow-[0_4px_14px_rgba(140,179,140,0.3)] hover:-translate-y-0.5' 
               : 'bg-secondary text-text-light/50 cursor-not-allowed'
           }`}
         >
-          {step === 6 ? (crisisAnswer === 'Yes' ? 'GET HELP' : 'FINISH') : 'NEXT'}
+          {step === 8 ? (crisisAnswer === 'Yes' ? 'GET HELP' : 'FINISH') : 'NEXT'}
         </button>
       </div>
 
